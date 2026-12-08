@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="en" data-identity="jarvis">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. — V12 Demo</title>
+  <link rel="icon" href="data:," />
+  <style>
+/* ============================================================================
+   JARVIS V12 PUBLIC DEMO — Lightweight FUI Design System
+   Two assistant identities:
+     - jarvis: Electric Cyan Arc Reactor HUD (#00d4ff / #38bdf8)
+     - friday: Warm Rose-Coral & Gold Female HUD (#ff5c8d / #ffb020)
+   ============================================================================ */
+
+:root {
+  --bg-primary: #03050a;
+  --bg-card: rgba(7, 13, 24, 0.84);
+  --theme-color: #00d4ff;
+  --theme-secondary: #38bdf8;
+  --theme-rgb: 0, 212, 255;
+  --theme-border: rgba(0, 212, 255, 0.32);
+  --theme-border-dim: rgba(0, 212, 255, 0.16);
+  --theme-glow: rgba(0, 212, 255, 0.35);
+  --text-main: #f1f5f9;
+  --text-dim: #94a3b8;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", monospace;
+}
+
+html[data-identity="friday"] {
+  --theme-color: #ff5c8d;
+  --theme-secondary: #ffb020;
+  --theme-rgb: 255, 92, 141;
+  --theme-border: rgba(255, 92, 141, 0.36);
+  --theme-border-dim: rgba(255, 92, 141, 0.18);
+  --theme-glow: rgba(255, 92, 141, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  /* the glow is translucent, so it needs a dark base under it (otherwise white shows through) */
+  background: radial-gradient(circle at 50% 35%, rgba(var(--theme-rgb), 0.08), transparent 65%), var(--bg-primary);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* ── Top HUD Header ──────────────────────────────────────────────────────── */
+
+.hud-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: rgba(4, 8, 16, 0.82);
+  border-bottom: 1px solid var(--theme-border-dim);
+  backdrop-filter: blur(10px);
+  z-index: 20;
+  flex-wrap: wrap;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.brand-orb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--theme-color);
+  box-shadow: 0 0 12px var(--theme-color);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.16em;
+  color: var(--theme-color);
+}
+
+.brand-sub {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.identity-switch {
+  display: inline-flex;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--theme-border-dim);
+  gap: 0.2rem;
+}
+
+.id-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.id-btn.active {
+  background: rgba(var(--theme-rgb), 0.22);
+  color: var(--theme-color);
+  box-shadow: 0 0 12px rgba(var(--theme-rgb), 0.28);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.status-badge,
+.clock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--text-dim);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-badge.listening {
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.status-badge.speaking,
+.status-badge.tool {
+  border-color: var(--theme-border);
+  color: var(--theme-color);
+  background: rgba(var(--theme-rgb), 0.14);
+}
+
+.status-badge.connecting {
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.ctrl-btn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.45rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.ctrl-btn:hover {
+  color: var(--text-main);
+  border-color: var(--theme-border);
+  background: rgba(var(--theme-rgb), 0.12);
+}
+
+.ctrl-btn.muted {
+  color: #fb7185;
+  border-color: rgba(244, 63, 94, 0.45);
+  background: rgba(244, 63, 94, 0.12);
+}
+
+.ctrl-btn.warn {
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.15);
+}
+
+/* ── Main Center Stage ───────────────────────────────────────────────────── */
+
+.hud-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem 1rem;
+  gap: 0.75rem;
+}
+
+.hud-backdrop-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(var(--theme-rgb), 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--theme-rgb), 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(circle at 50% 40%, black 25%, transparent 78%);
+}
+
+.banner-toast {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: min(92vw, 560px);
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  background: rgba(6, 12, 22, 0.92);
+  border: 1px solid var(--theme-border);
+  color: var(--theme-color);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+}
+
+.banner-toast.error {
+  border-color: rgba(244, 63, 94, 0.6);
+  background: rgba(55, 8, 22, 0.94);
+  color: #fecdd3;
+}
+
+.hud-center {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.hud-canvas-wrap {
+  width: min(460px, 48vh, 88vw);
+  height: min(460px, 48vh, 88vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#hudCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hud-identity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.28rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--theme-border-dim);
+  background: rgba(5, 10, 20, 0.72);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.hud-identity-pill #hudPersonaTag {
+  color: var(--theme-color);
+  font-weight: 700;
+}
+
+/* ── Conversation Dock ───────────────────────────────────────────────────── */
+
+.chat-dock {
+  position: relative;
+  z-index: 10;
+  width: min(760px, 100%);
+  max-height: 44vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1px solid var(--theme-border-dim);
+  border-radius: 1rem;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.42rem 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.09em;
+  color: var(--text-dim);
+}
+
+.chat-clear-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  cursor: pointer;
+}
+
+.chat-clear-btn:hover {
+  color: var(--theme-color);
+}
+
+.chat-log {
+  flex: 1;
+  min-height: 82px;
+  max-height: 24vh;
+  overflow-y: auto;
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.86rem;
+  line-height: 1.48;
+}
+
+.chat-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  padding: 0.48rem 0.72rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.chat-msg.user {
+  align-self: flex-end;
+  max-width: 85%;
+  border-color: rgba(16, 185, 129, 0.25);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.chat-msg.model {
+  align-self: flex-start;
+  max-width: 90%;
+  border-color: var(--theme-border-dim);
+  background: rgba(var(--theme-rgb), 0.07);
+}
+
+.chat-msg.tool {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--theme-secondary);
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.chat-msg-role {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--theme-color);
+}
+
+.chat-msg.user .chat-msg-role {
+  color: #34d399;
+}
+
+.chat-msg a {
+  color: var(--theme-color);
+  text-decoration: underline;
+}
+
+.chat-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(2, 6, 14, 0.7);
+}
+
+.mic-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--theme-border);
+  background: rgba(var(--theme-rgb), 0.12);
+  color: var(--theme-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.mic-btn:hover {
+  background: rgba(var(--theme-rgb), 0.24);
+  box-shadow: 0 0 16px var(--theme-glow);
+}
+
+.mic-btn.active {
+  background: #10b981;
+  border-color: #a7f3d0;
+  color: #022c22;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.55);
+}
+
+.mic-btn.speaking {
+  background: var(--theme-color);
+  border-color: #ffffff;
+  color: #030712;
+  box-shadow: 0 0 20px var(--theme-glow);
+}
+
+.mic-icon {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.58rem 0.8rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(4, 9, 18, 0.8);
+  color: var(--text-main);
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.chat-input:focus {
+  border-color: var(--theme-color);
+}
+
+.send-btn {
+  border: none;
+  border-radius: 0.55rem;
+  padding: 0.58rem 1rem;
+  background: var(--theme-color);
+  color: #030712;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.send-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── Settings Drawer ─────────────────────────────────────────────────────── */
+
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 4, 10, 0.55);
+  backdrop-filter: blur(4px);
+  z-index: 40;
+}
+
+.settings-drawer {
+  position: fixed;
+  top: 0.8rem;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  width: min(420px, calc(100vw - 1.6rem));
+  background: rgba(5, 10, 20, 0.96);
+  border: 1px solid var(--theme-border);
+  border-radius: 1rem;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.settings-header h2 {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  color: var(--theme-color);
+}
+
+.close-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.settings-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.settings-card {
+  padding: 0.85rem;
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--theme-border-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.settings-card h3 {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  color: var(--text-main);
+}
+
+.settings-hint {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+
+.settings-hint a {
+  color: var(--theme-color);
+  word-break: break-all;
+}
+
+.settings-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.key-badge {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  padding: 0.18rem 0.45rem;
+  border-radius: 0.35rem;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.key-badge.ready {
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.settings-identity-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.drawer-id-btn {
+  padding: 0.65rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text-dim);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.drawer-id-btn.active {
+  border-color: var(--theme-color);
+  background: rgba(var(--theme-rgb), 0.16);
+  color: var(--text-main);
+}
+
+.stack-form,
+.inline-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.stack-form {
+  flex-direction: column;
+}
+
+.input-with-toggle {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.settings-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.48rem 0.65rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--theme-border-dim);
+  background: rgba(3, 6, 14, 0.85);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  outline: none;
+}
+
+.settings-input:focus {
+  border-color: var(--theme-color);
+}
+
+.vis-btn,
+.secondary-btn,
+.primary-btn {
+  border: 1px solid var(--theme-border-dim);
+  border-radius: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.48rem 0.75rem;
+  cursor: pointer;
+}
+
+.vis-btn,
+.secondary-btn {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+}
+
+.primary-btn {
+  background: var(--theme-color);
+  color: #030712;
+  border-color: transparent;
+}
+
+.field-msg {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.4rem;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+.field-msg.error {
+  background: rgba(244, 63, 94, 0.14);
+  border-color: rgba(244, 63, 94, 0.4);
+  color: #fda4af;
+}
+
+.scope-list {
+  padding-left: 1.15rem;
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* ── Official demo notice bar (top of window, in normal flow: never overlaps UI) ── */
+.demo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 1rem;
+  background: linear-gradient(90deg, rgba(var(--theme-rgb), 0.16), rgba(var(--theme-rgb), 0.05) 55%, rgba(var(--theme-rgb), 0.16));
+  border-bottom: 1px solid var(--theme-border);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  user-select: none;
+  z-index: 30;
+}
+
+.demo-bar-left,
+.demo-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.demo-bar-badge {
+  padding: 0.08rem 0.5rem;
+  border: 1px solid var(--theme-color);
+  border-radius: 0.2rem;
+  background: rgba(var(--theme-rgb), 0.14);
+  color: var(--theme-color);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.demo-bar-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-main);
+}
+
+.demo-bar-link {
+  color: var(--theme-color);
+  text-decoration: none;
+}
+
+.demo-bar-link:hover,
+.demo-bar-link:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+
+@media (max-width: 720px) {
+  .clock-badge,
+  .brand-sub,
+  .demo-bar-note {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Official demo notice -->
+    <div class="demo-bar" role="note" aria-label="Demo version notice">
+      <div class="demo-bar-left">
+        <span class="demo-bar-badge">DEMO</span>
+        <span class="demo-bar-title">Jarvis V12 Public Demo</span>
+      </div>
+      <div class="demo-bar-right">
+        <span class="demo-bar-note">Limited feature set</span>
+        <a class="demo-bar-link" href="https://usama.42web.io" target="_blank" rel="noopener noreferrer">Full version &middot; usama.42web.io</a>
+      </div>
+    </div>
+
+    <!-- Top HUD Header -->
+    <header class="hud-header">
+      <div class="brand-group">
+        <div class="brand-orb" aria-hidden="true"></div>
+        <div class="brand-text">
+          <span id="brandTitle" class="brand-title">J.A.R.V.I.S.</span>
+          <span id="brandSub" class="brand-sub">ARC REACTOR HUD // CHARON</span>
+        </div>
+      </div>
+
+      <!-- Identity Switcher -->
+      <div class="identity-switch" role="group" aria-label="Assistant Identity">
+        <button id="btnIdentityJarvis" class="id-btn active" data-id="jarvis" type="button" title="Jarvis (Male — Charon)">
+          JARVIS
+        </button>
+        <button id="btnIdentityFriday" class="id-btn" data-id="friday" type="button" title="Friday (Female — Aoede)">
+          FRIDAY
+        </button>
+      </div>
+
+      <!-- Status & Controls -->
+      <div class="header-controls">
+        <div id="statusBadge" class="status-badge standby">
+          <span class="status-dot"></span>
+          <span id="statusText">STANDBY</span>
+        </div>
+
+        <div id="clockBadge" class="clock-badge" title="Local Time"></div>
+
+        <button id="btnStopSpeaking" class="ctrl-btn warn hidden" type="button" title="Stop speaking">
+          STOP
+        </button>
+
+        <button id="btnVoiceMute" class="ctrl-btn" type="button" aria-pressed="false" title="Mute or unmute assistant speaker">
+          VOICE: ON
+        </button>
+
+        <button id="btnSettings" class="ctrl-btn" type="button" title="Open Settings">
+          SETTINGS
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Center Stage: Jarvis Arc Reactor / Friday HUD -->
+    <main class="hud-main">
+      <div class="hud-backdrop-grid" aria-hidden="true"></div>
+
+      <div id="bannerToast" class="banner-toast hidden" role="status" aria-live="polite"></div>
+
+      <section class="hud-center" aria-label="Assistant Visual Core">
+        <div class="hud-canvas-wrap">
+          <canvas id="hudCanvas"></canvas>
+        </div>
+        <div class="hud-identity-pill">
+          <span id="hudPersonaTag">MALE ASSISTANT &bull; CHARON</span>
+          <span class="sep">&bull;</span>
+          <span id="hudStateCaption">READY FOR TEXT OR VOICE</span>
+        </div>
+      </section>
+
+      <!-- Conversation Log + Input Dock -->
+      <section class="chat-dock" aria-label="Conversation">
+        <div class="chat-header">
+          <span class="chat-title">CONVERSATION LOG</span>
+          <button id="btnClearChat" class="chat-clear-btn" type="button">CLEAR</button>
+        </div>
+        <div id="chatLog" class="chat-log"></div>
+
+        <form id="chatForm" class="chat-input-row" autocomplete="off">
+          <button
+            id="btnMic"
+            class="mic-btn"
+            type="button"
+            aria-pressed="false"
+            title="Start or stop live voice conversation"
+          >
+            <svg viewBox="0 0 24 24" class="mic-icon" aria-hidden="true">
+              <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z" />
+            </svg>
+          </button>
+
+          <input
+            id="chatInput"
+            class="chat-input"
+            type="text"
+            maxlength="2000"
+            placeholder="Message J.A.R.V.I.S. or ask for an app, volume, brightness, lock, or YouTube..."
+          />
+
+          <button id="btnSend" class="send-btn" type="submit">SEND</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- Slide-over Settings Drawer -->
+    <div id="settingsOverlay" class="settings-overlay hidden"></div>
+    <aside id="settingsDrawer" class="settings-drawer hidden" aria-label="Settings">
+      <div class="settings-header">
+        <h2>DEMO SETTINGS</h2>
+        <button id="btnCloseSettings" class="close-btn" type="button" aria-label="Close settings">&times;</button>
+      </div>
+
+      <div class="settings-body">
+        <div class="settings-card">
+          <h3>ASSISTANT IDENTITY</h3>
+          <p class="settings-hint">Switch between JARVIS (male, Charon, Arc Reactor HUD) and FRIDAY (female, Aoede, Friday HUD).</p>
+          <div class="settings-identity-grid">
+            <button id="drawerJarvis" class="drawer-id-btn active" data-id="jarvis" type="button">
+              <strong>J.A.R.V.I.S.</strong>
+              <span>Male &bull; Charon</span>
+            </button>
+            <button id="drawerFriday" class="drawer-id-btn" data-id="friday" type="button">
+              <strong>F.R.I.D.A.Y.</strong>
+              <span>Female &bull; Aoede</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-row-between">
+            <h3>GEMINI API KEY</h3>
+            <span id="apiKeyStatusBadge" class="key-badge missing">KEY REQUIRED</span>
+          </div>
+          <p class="settings-hint">Stored locally in your user config directory (<code>~/.jarvis_v12_demo/</code>) or read from <code>GEMINI_API_KEY</code>.</p>
+          <form id="apiKeyForm" class="stack-form">
+            <div class="input-with-toggle">
+              <input id="apiKeyInput" type="password" class="settings-input" placeholder="AIzaSy..." autocomplete="off" />
+              <button id="btnToggleKeyVis" type="button" class="vis-btn">SHOW</button>
+            </div>
+            <button id="btnSaveApiKey" type="submit" class="primary-btn">SAVE &amp; VALIDATE KEY</button>
+            <div id="apiKeyMsg" class="field-msg hidden"></div>
+          </form>
+        </div>
+
+        <div class="settings-card">
+          <h3>USER ADDRESS / TITLE</h3>
+          <form id="userNameForm" class="inline-form">
+            <input id="userNameInput" type="text" class="settings-input" maxlength="60" placeholder="Sir / Boss / Your name" />
+            <button type="submit" class="secondary-btn">SAVE</button>
+          </form>
+        </div>
+
+        <div class="settings-card">
+          <h3>APPROVED DEMO SCOPE</h3>
+          <ul class="scope-list">
+            <li>Gemini text &amp; 24 kHz live voice conversation</li>
+            <li>JARVIS (Charon) &amp; FRIDAY (Aoede) switching</li>
+            <li>Open / Close Windows applications</li>
+            <li>Lock Windows PC, Volume &amp; Brightness control</li>
+            <li>YouTube video playback control</li>
+          </ul>
+          <p class="settings-hint">
+            Release version, contact the developer:
+            <a href="https://usama.42web.io" target="_blank" rel="noopener noreferrer">
+              https://usama.42web.io
+            </a>
+          </p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module">
+// ── hud.js ──────────────────────────────────────────────
+/**
+ * Lightweight 2D Canvas HUD Renderer for JARVIS (Arc Reactor) and FRIDAY (Female HUD).
+ *
+ * Optimizations:
+ *  - Zero WebGL/Three.js overhead; crisp DPR-scaled 2D Canvas.
+ *  - Throttles frame rate (~18 fps idle, ~30 fps active) and pauses when tab is hidden.
+ *  - Smoothly interpolates audio reactivity from the 24 kHz audio pipeline.
+ */
+
+class AssistantHudRenderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.base = document.createElement("canvas");  // static rings, drawn once per size/identity
+    this.baseKey = "";
+    this.identity = "jarvis";
+    this.state = "idle"; // idle | connecting | thinking | listening | user_speaking | ai_speaking
+    this.audioLevel = 0;
+    this.smoothLevel = 0;
+    this.energy = 0.2;
+    this.phase = 0;
+    this.rafId = null;
+    this.lastDraw = 0;
+    this.reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || false;
+
+    this._onResize = () => { this.resize(); this.draw(0); };
+    this._onVisibility = () => {
+      if (!document.hidden && !this.rafId) this.start();
+    };
+    window.addEventListener("resize", this._onResize);
+    document.addEventListener("visibilitychange", this._onVisibility);
+    this.resize();
+  }
+
+  setIdentity(identity) {
+    this.identity = identity === "friday" ? "friday" : "jarvis";
+    this.draw(0);
+  }
+
+  setState(state) {
+    this.state = state || "idle";
+  }
+
+  setAudioLevel(level) {
+    this.audioLevel = Math.max(0, Math.min(1, Number(level) || 0));
+  }
+
+  resize() {
+    const parent = this.canvas.parentElement;
+    const size = Math.max(180, Math.min(parent?.clientWidth || 300, parent?.clientHeight || 300));
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.round(size * this.dpr);
+    this.canvas.height = Math.round(size * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.size = size;
+    this.baseKey = "";
+  }
+
+  start() {
+    if (this.rafId) return;
+    const tick = (now) => {
+      if (document.hidden) {
+        this.rafId = null;
+        return;
+      }
+      const minInterval = this.reducedMotion ? 250 : this.state === "idle" ? 55 : 32;
+      if (now - this.lastDraw >= minInterval) {
+        const dt = this.lastDraw ? Math.min(0.08, (now - this.lastDraw) / 1000) : 0.016;
+        this.lastDraw = now;
+        if (this.levelSource) this.setAudioLevel(this.levelSource());
+        this.draw(dt);
+      }
+      this.rafId = requestAnimationFrame(tick);
+    };
+    this.rafId = requestAnimationFrame(tick);
+  }
+
+  destroy() {
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.rafId = null;
+    window.removeEventListener("resize", this._onResize);
+    document.removeEventListener("visibilitychange", this._onVisibility);
+  }
+
+  _palette() {
+    const friday = this.identity === "friday";
+    const main = friday ? [255, 92, 141] : [0, 212, 255];
+    const alt = friday ? [255, 176, 32] : [120, 190, 255];
+    const hearing = this.state === "listening" || this.state === "user_speaking";
+    const accent = hearing ? [16, 215, 150] : this.state === "thinking" ? [255, 190, 70] : main;
+    const rgba = (c) => (a) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${Math.max(0, Math.min(1, a))})`;
+    return { main: rgba(main), alt: rgba(alt), accent: rgba(accent) };
+  }
+
+  draw(dt) {
+    const ctx = this.ctx;
+    const s = this.size || 300;
+    const targets = { idle: 0.2, connecting: 0.45, thinking: 0.6, listening: 0.6, user_speaking: 0.8, ai_speaking: 1 };
+    const speeds = { idle: 0.6, connecting: 1.8, thinking: 2.2, listening: 1.1, user_speaking: 1.5, ai_speaking: 1.7 };
+    const ease = Math.min(1, dt * 6);
+    this.energy += ((targets[this.state] ?? 0.2) - this.energy) * (dt ? ease : 1);
+    this.smoothLevel += (this.audioLevel - this.smoothLevel) * Math.min(1, dt * 14 + 0.1);
+    if (!this.reducedMotion) this.phase += dt * (speeds[this.state] ?? 0.6);
+
+    const pal = this._palette();
+    const friday = this.identity === "friday";
+    const R = s * 0.47;
+
+    ctx.clearRect(0, 0, s, s);
+    ctx.save();
+    ctx.translate(s / 2, s / 2);
+
+    // Soft aura, kept inside the canvas so it never shows a square edge
+    const aura = ctx.createRadialGradient(0, 0, R * 0.1, 0, 0, s / 2);
+    aura.addColorStop(0, pal.accent(0.16 + this.energy * 0.1 + this.smoothLevel * 0.2));
+    aura.addColorStop(0.55, pal.main(0.05 + this.smoothLevel * 0.06));
+    aura.addColorStop(1, pal.main(0));
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, s / 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    this._drawBase(ctx, s, R, friday);
+    this._drawSpectrum(ctx, R, pal, friday);
+    if (friday) this._drawFriday(ctx, R, pal);
+    else this._drawReactor(ctx, R, pal);
+    if (this.state === "thinking" || this.state === "connecting") this._drawSweep(ctx, R * 0.77, pal);
+    ctx.restore();
+  }
+
+  _drawBase(ctx, s, R, friday) {
+    const key = `${this.identity}:${s}:${this.dpr}`;
+    if (key !== this.baseKey) {
+      this.baseKey = key;
+      this.base.width = this.canvas.width;
+      this.base.height = this.canvas.height;
+      const b = this.base.getContext("2d");
+      b.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      b.translate(s / 2, s / 2);
+      const c = friday ? "255, 92, 141" : "0, 212, 255";
+      const ring = (r, a, w = 1) => {
+        b.strokeStyle = `rgba(${c}, ${a})`;
+        b.lineWidth = w;
+        b.beginPath();
+        b.arc(0, 0, r, 0, Math.PI * 2);
+        b.stroke();
+      };
+      ring(R, 0.35);
+      ring(R * 0.965, 0.12);
+      const marks = friday ? 60 : 120;
+      for (let i = 0; i < marks; i++) {
+        const a = (i / marks) * Math.PI * 2;
+        const major = i % (friday ? 5 : 10) === 0;
+        b.fillStyle = `rgba(${c}, ${major ? 0.9 : 0.3})`;
+        if (friday) {
+          b.beginPath();
+          b.arc(Math.cos(a) * R * 0.983, Math.sin(a) * R * 0.983, major ? 1.8 : 0.8, 0, Math.PI * 2);
+          b.fill();
+        } else {
+          b.save();
+          b.rotate(a);
+          b.fillRect(R * (major ? 0.945 : 0.97), -0.5, R * (major ? 0.055 : 0.03), 1);
+          b.restore();
+        }
+      }
+      if (!friday) {  // targeting brackets
+        b.strokeStyle = `rgba(${c}, 0.8)`;
+        b.lineWidth = 2;
+        for (let i = 0; i < 4; i++) {
+          b.beginPath();
+          b.arc(0, 0, R * 1.035, i * (Math.PI / 2) - 0.16, i * (Math.PI / 2) + 0.16);
+          b.stroke();
+        }
+      }
+    }
+    ctx.drawImage(this.base, -s / 2, -s / 2, s, s);
+  }
+
+  // Radial voice bars: flat when quiet, dancing with the microphone or reply level
+  _drawSpectrum(ctx, R, pal, friday) {
+    const bars = friday ? 64 : 80;
+    const t = this.phase;
+    ctx.strokeStyle = pal.accent(0.35 + this.energy * 0.5);
+    ctx.lineWidth = friday ? 2.4 : 1.8;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    for (let i = 0; i < bars; i++) {
+      const a = (i / bars) * Math.PI * 2 - Math.PI / 2;
+      const noise = 0.5 + 0.5 * Math.sin(i * 1.7 + t * 5) * Math.sin(i * 0.53 - t * 3.1);
+      const len = R * (0.008 + noise * (0.008 + this.smoothLevel * 0.13));
+      const r0 = R * 0.825;
+      ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      ctx.lineTo(Math.cos(a) * (r0 + len), Math.sin(a) * (r0 + len));
+    }
+    ctx.stroke();
+    ctx.lineCap = "butt";
+  }
+
+  _glowArc(ctx, r, from, to, color, width) {
+    for (const [w, a] of [[width * 3.2, 0.12], [width, 0.95]]) {
+      ctx.strokeStyle = color(a);
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, from, to);
+      ctx.stroke();
+    }
+  }
+
+  _drawSweep(ctx, r, pal) {
+    const head = this.phase * 2.2;
+    for (let i = 0; i < 14; i++) {
+      ctx.strokeStyle = pal.accent(0.9 * (1 - i / 14));
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, head - (i + 1) * 0.09, head - i * 0.09);
+      ctx.stroke();
+    }
+  }
+
+  _drawCore(ctx, r, pal, centre) {
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.6);
+    glow.addColorStop(0, centre);
+    glow.addColorStop(0.28, pal.accent(0.95));
+    glow.addColorStop(0.62, pal.accent(0.3 + this.energy * 0.2));
+    glow.addColorStop(1, pal.accent(0));
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  _polygon(ctx, sides, r, turn) {
+    ctx.beginPath();
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * Math.PI * 2 - Math.PI / 2 + turn;
+      ctx[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  // JARVIS: Arc Reactor
+  _drawReactor(ctx, R, pal) {
+    const t = this.phase;
+    const level = this.smoothLevel;
+
+    ctx.save();
+    ctx.rotate(-t * 0.4);
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2;
+      this._glowArc(ctx, R * 0.76, a, a + 1.55, pal.accent, 3);
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.rotate(t * 0.7);
+    ctx.setLineDash([2, 6]);
+    ctx.strokeStyle = pal.alt(0.7);
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 0.715, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Ten magnetic coils
+    ctx.save();
+    ctx.rotate(t * 0.12);
+    const span = (Math.PI * 2) / 10;
+    for (let i = 0; i < 10; i++) {
+      const a0 = i * span + 0.07;
+      const a1 = (i + 1) * span - 0.07;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 3 - i * span);
+      ctx.beginPath();
+      ctx.arc(0, 0, R * 0.665, a0, a1);
+      ctx.arc(0, 0, R * 0.47, a1 - 0.03, a0 + 0.03, true);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(6, 22, 40, 0.92)";
+      ctx.fill();
+      ctx.fillStyle = pal.accent(0.1 + pulse * 0.2 * this.energy + level * 0.45);
+      ctx.fill();
+      ctx.strokeStyle = pal.accent(0.85);
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.strokeStyle = pal.alt(0.45);  // copper windings
+      ctx.lineWidth = 1;
+      for (let k = 1; k <= 4; k++) {
+        const a = a0 + ((a1 - a0) * k) / 5;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * R * 0.495, Math.sin(a) * R * 0.495);
+        ctx.lineTo(Math.cos(a) * R * 0.64, Math.sin(a) * R * 0.64);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    this._glowArc(ctx, R * 0.42, 0, Math.PI * 2, pal.accent, 2.5);
+    this._drawCore(ctx, R * (0.21 + level * 0.07 + 0.008 * Math.sin(t * 2)), pal, "#ffffff");
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.lineWidth = 2;
+    this._polygon(ctx, 3, R * 0.27, 0);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+    ctx.lineWidth = 1;
+    this._polygon(ctx, 3, R * 0.17, Math.PI / 3);
+  }
+
+  // FRIDAY: orbital harmonic core
+  _drawFriday(ctx, R, pal) {
+    const t = this.phase;
+    const level = this.smoothLevel;
+
+    // Three tilted orbits, each carrying a light
+    for (let k = 0; k < 3; k++) {
+      const color = k === 1 ? pal.alt : pal.main;
+      const rx = R * 0.78;
+      const ry = R * 0.34;
+      ctx.save();
+      ctx.rotate((k * Math.PI) / 3 + t * 0.18);
+      ctx.strokeStyle = color(0.45);
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 6; i++) {
+        const a = t * (1.2 + k * 0.25) + k * 2.1 - i * 0.09;
+        ctx.fillStyle = color(1 - i * 0.16);
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * rx, Math.sin(a) * ry, 3.6 - i * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Layered voice waveform
+    const wave = (radius, lobes, drift, color, fill) => {
+      ctx.beginPath();
+      for (let i = 0; i <= 90; i++) {
+        const a = (i / 90) * Math.PI * 2;
+        const amp = R * (0.016 + level * 0.07);
+        const rad = radius + Math.sin(a * lobes + drift) * amp + Math.sin(a * 3 - drift * 0.7) * amp * 0.5;
+        ctx[i ? "lineTo" : "moveTo"](Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fillStyle = color(fill);
+      ctx.fill();
+      ctx.strokeStyle = color(0.9);
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    };
+    wave(R * 0.57, 6, t * 2.1, pal.accent, 0.07);
+    wave(R * 0.51, 8, -t * 1.7, pal.alt, 0.05);
+
+    // Iris petals
+    ctx.save();
+    ctx.rotate(-t * 0.3);
+    ctx.strokeStyle = pal.alt(0.55 + this.energy * 0.3);
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 12; i++) {
+      ctx.save();
+      ctx.rotate((i / 12) * Math.PI * 2);
+      ctx.beginPath();
+      ctx.ellipse(R * 0.31, 0, R * 0.11, R * 0.04, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    this._drawCore(ctx, R * (0.18 + level * 0.07 + 0.008 * Math.sin(t * 2)), pal, "#fff7fb");
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+    ctx.lineWidth = 2;
+    this._polygon(ctx, 4, R * 0.17, 0);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+    ctx.lineWidth = 1;
+    this._polygon(ctx, 4, R * 0.11, Math.PI / 4);
+  }
+}
+
+// ── audio.js ──────────────────────────────────────────────
+/**
+ * Lightweight 24 kHz Full-Duplex Web Audio Pipeline (Vanilla JS).
+ *
+ * Ported directly from Jarvis V12 `src/lib/audio/`:
+ *  - One persistent AudioContext (24 kHz, interactive latency).
+ *  - Inline AudioWorklet capture (`jarvis-capture`: 20 ms 480-sample PCM) and
+ *    gapless ring playback (`jarvis-player`: ~4 ms anti-click flush).
+ *  - Echo-resistant VAD + 400 ms pre-roll barge-in.
+ *  - Shared RMS frequency level analyzer for the Jarvis / Friday HUDs.
+ */
+
+const CAPTURE_PROCESSOR = "jarvis-capture";
+const PLAYER_PROCESSOR = "jarvis-player";
+const PIPELINE_SAMPLE_RATE = 24000;
+const CAPTURE_FRAME_SAMPLES = 480;
+const PREROLL_FRAMES = 20;
+const STALE_GATE_TIMEOUT_MS = 4000;
+const LEGACY_CANCEL_SAFETY_MS = 60000;
+
+const WORKLET_SOURCE = `
+class JarvisCapture extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.active = false;
+    this.frame = new Float32Array(${CAPTURE_FRAME_SAMPLES});
+    this.fill = 0;
+    this.port.onmessage = (e) => {
+      if (e.data && e.data.type === "active") {
+        this.active = !!e.data.on;
+        this.fill = 0;
+      }
+    };
+  }
+  process(inputs) {
+    if (!this.active) return true;
+    const input = inputs[0];
+    if (!input || !input[0]) return true;
+    const ch = input[0];
+    for (let i = 0; i < ch.length; i++) {
+      this.frame[this.fill++] = ch[i];
+      if (this.fill === this.frame.length) {
+        const pcm = new Int16Array(this.frame.length);
+        let sum = 0;
+        for (let j = 0; j < this.frame.length; j++) {
+          const s = Math.max(-1, Math.min(1, this.frame[j]));
+          sum += s * s;
+          pcm[j] = s < 0 ? s * 32768 : s * 32767;
+        }
+        const rms = Math.sqrt(sum / this.frame.length);
+        this.port.postMessage({ pcm: pcm.buffer, rms }, [pcm.buffer]);
+        this.fill = 0;
+      }
+    }
+    return true;
+  }
+}
+registerProcessor("${CAPTURE_PROCESSOR}", JarvisCapture);
+
+class JarvisPlayer extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.queue = [];
+    this.pending = [];
+    this.pos = 0;
+    this.buffered = 0;
+    this.started = false;
+    this.turnEnded = false;
+    this.gain = 0;
+    this.playing = false;
+    this.fading = false;
+    this.fadeLeft = 0;
+    this.fadeTotal = Math.max(32, Math.round(sampleRate * 0.004));
+    this.prebuffer = Math.round(sampleRate * 0.05);
+    this.rampUp = Math.max(32, Math.round(sampleRate * 0.003));
+    this.last = 0;
+    this.port.onmessage = (e) => {
+      const m = e.data;
+      if (!m) return;
+      if (m.type === "push") {
+        const i16 = new Int16Array(m.pcm);
+        const f = new Float32Array(i16.length);
+        for (let i = 0; i < i16.length; i++) f[i] = i16[i] / 32768;
+        if (this.fading) { this.pending.push(f); return; }
+        this.turnEnded = false;
+        this.queue.push(f);
+        this.buffered += f.length;
+      } else if (m.type === "end") {
+        this.turnEnded = true;
+      } else if (m.type === "flush") {
+        if (this.fading) return;
+        if (this.started && this.buffered > 0 && this.gain > 0) {
+          this.fading = true;
+          this.fadeLeft = this.fadeTotal;
+        } else {
+          this.reset();
+        }
+      }
+    };
+  }
+  reset() {
+    this.queue = this.pending;
+    this.pending = [];
+    this.buffered = 0;
+    for (const c of this.queue) this.buffered += c.length;
+    this.pos = 0;
+    this.started = false;
+    this.gain = 0;
+    this.fading = false;
+    this.fadeLeft = 0;
+    this.turnEnded = this.queue.length === 0;
+    this.setPlaying(false);
+  }
+  setPlaying(p) {
+    if (this.playing !== p) {
+      this.playing = p;
+      this.port.postMessage({ type: "state", playing: p });
+    }
+  }
+  process(_inputs, outputs) {
+    const out = outputs[0][0];
+    const n = out.length;
+    if (!this.started) {
+      if (this.buffered >= this.prebuffer || (this.turnEnded && this.buffered > 0)) {
+        this.started = true;
+        this.gain = 0;
+        this.setPlaying(true);
+      } else {
+        for (let i = 0; i < n; i++) { this.last *= 0.9; out[i] = this.last; }
+        return true;
+      }
+    }
+    let flushed = false;
+    for (let i = 0; i < n; i++) {
+      if (flushed || this.buffered <= 0) {
+        this.last *= 0.92;
+        out[i] = this.last;
+        continue;
+      }
+      const cur = this.queue[0];
+      let s = cur[this.pos++];
+      this.buffered--;
+      if (this.pos >= cur.length) { this.queue.shift(); this.pos = 0; }
+      if (this.fading) {
+        this.gain = Math.max(0, this.fadeLeft / this.fadeTotal);
+        if (--this.fadeLeft <= 0) flushed = true;
+      } else if (this.gain < 1) {
+        this.gain = Math.min(1, this.gain + 1 / this.rampUp);
+      }
+      s *= this.gain;
+      this.last = s;
+      out[i] = s;
+    }
+    if (this.fading && (flushed || this.buffered <= 0)) {
+      this.reset();
+      return true;
+    }
+    if (this.buffered <= 0 && this.playing) {
+      this.started = false;
+      if (this.turnEnded) this.setPlaying(false);
+    }
+    return true;
+  }
+}
+registerProcessor("${PLAYER_PROCESSOR}", JarvisPlayer);
+`;
+
+const workletsLoaded = new WeakMap();
+
+function loadAudioWorklets(ctx) {
+  let p = workletsLoaded.get(ctx);
+  if (!p) {
+    const url = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: "application/javascript" }));
+    p = ctx.audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url));
+    workletsLoaded.set(ctx, p);
+  }
+  return p;
+}
+
+function base64ToUint8Array(base64) {
+  const bin = window.atob(base64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+class VoiceActivityDetector {
+  constructor(callbacks) {
+    this.speechThreshold = 0.016;
+    this.bargeInThreshold = 0.045;
+    this.onsetFrames = 3;
+    this.bargeInOnsetFrames = 4;
+    this.offsetSilenceMs = 700;
+    this.consecutiveSpeechFrames = 0;
+    this.lastSpeechTimestamp = 0;
+    this.isUserSpeaking = false;
+    this.callbacks = callbacks || {};
+  }
+
+  processRms(rms, isAssistantSpeaking, now = performance.now()) {
+    if (isAssistantSpeaking && !this.isUserSpeaking) {
+      if (rms >= this.bargeInThreshold) {
+        this.consecutiveSpeechFrames++;
+        if (this.consecutiveSpeechFrames >= this.bargeInOnsetFrames) {
+          this.lastSpeechTimestamp = now;
+          this.isUserSpeaking = true;
+          this.callbacks.onBargeIn?.();
+          this.callbacks.onSpeechStart?.();
+          return true;
+        }
+      } else {
+        this.consecutiveSpeechFrames = 0;
+      }
+      return false;
+    }
+
+    if (rms >= this.speechThreshold) {
+      this.consecutiveSpeechFrames++;
+      this.lastSpeechTimestamp = now;
+      if (this.consecutiveSpeechFrames >= this.onsetFrames && !this.isUserSpeaking) {
+        this.isUserSpeaking = true;
+        this.callbacks.onSpeechStart?.();
+      }
+    } else {
+      this.consecutiveSpeechFrames = 0;
+      if (this.isUserSpeaking && now - this.lastSpeechTimestamp >= this.offsetSilenceMs) {
+        this.isUserSpeaking = false;
+        this.callbacks.onSpeechEnd?.();
+      }
+    }
+    return true;
+  }
+
+  reset() {
+    this.consecutiveSpeechFrames = 0;
+    this.lastSpeechTimestamp = 0;
+    this.isUserSpeaking = false;
+  }
+}
+
+class AudioManager {
+  constructor(callbacks) {
+    this.callbacks = callbacks;
+    this.audioCtx = null;
+    this.captureNode = null;
+    this.playerNode = null;
+    this.inputAnalyser = null;
+    this.outputAnalyser = null;
+    this.micStream = null;
+    this.micGen = 0;
+    this.micSource = null;
+    this.sinkNode = null;
+    this.preparing = null;
+    this.micActive = false;
+    this.isAssistantSpeaking = false;
+    this.speakerMuted = false;
+    this.preroll = [];
+    this.freqData = null;
+
+    // Playback state tracking
+    this.dropStale = false;
+    this.dropTimer = null;
+    this.seqAware = false;
+    this.currentSeq = 0;
+    this.cancelledThrough = 0;
+    this.turnOpen = false;
+    this.legacyCancelled = false;
+    this.cancelTimer = null;
+    this.leftoverByte = null;
+
+    this.vad = new VoiceActivityDetector({
+      onSpeechStart: () => this.callbacks.onSpeechStart?.(),
+      onSpeechEnd: () => this.callbacks.onSpeechEnd?.(),
+      onBargeIn: () => {
+        for (const frame of this.preroll) this.callbacks.onAudioFrame(frame);
+        this.preroll = [];
+        this.interruptPlayback();
+        this.callbacks.onBargeIn?.();
+      },
+    });
+  }
+
+  ensureAudioContext() {
+    if (!this.audioCtx || this.audioCtx.state === "closed") {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) throw new Error("Web Audio API is not supported in this browser.");
+      this.audioCtx = new Ctor({ sampleRate: PIPELINE_SAMPLE_RATE, latencyHint: "interactive" });
+    }
+    return this.audioCtx;
+  }
+
+  async prepare() {
+    if (!this.preparing) {
+      this.preparing = (async () => {
+        const ctx = this.ensureAudioContext();
+        if (ctx.state === "suspended") await ctx.resume().catch(() => {});
+        await loadAudioWorklets(ctx);
+
+        if (!this.playerNode) {
+          const pNode = new AudioWorkletNode(ctx, PLAYER_PROCESSOR, {
+            numberOfInputs: 0,
+            numberOfOutputs: 1,
+            outputChannelCount: [1],
+          });
+          pNode.port.onmessage = (e) => {
+            if (e.data?.type === "state") {
+              this.isAssistantSpeaking = !!e.data.playing;
+              if (!this.isAssistantSpeaking) this.preroll = [];
+              this.callbacks.onPlaybackStateChange?.(this.isAssistantSpeaking);
+            }
+          };
+          const outAnalyser = ctx.createAnalyser();
+          outAnalyser.fftSize = 256;
+          outAnalyser.smoothingTimeConstant = 0.75;
+          pNode.connect(outAnalyser);
+          outAnalyser.connect(ctx.destination);
+          this.playerNode = pNode;
+          this.outputAnalyser = outAnalyser;
+        }
+
+        if (!this.captureNode) {
+          const cNode = new AudioWorkletNode(ctx, CAPTURE_PROCESSOR, {
+            numberOfInputs: 1,
+            numberOfOutputs: 1,
+            outputChannelCount: [1],
+          });
+          cNode.port.onmessage = (e) => this._handleCaptureFrame(e.data);
+          const inAnalyser = ctx.createAnalyser();
+          inAnalyser.fftSize = 256;
+          inAnalyser.smoothingTimeConstant = 0.75;
+          const sink = ctx.createMediaStreamDestination();
+          cNode.connect(sink);
+          this.captureNode = cNode;
+          this.inputAnalyser = inAnalyser;
+          this.sinkNode = sink;
+        }
+      })().catch((err) => {
+        this.preparing = null;
+        throw err;
+      });
+    }
+    return this.preparing;
+  }
+
+  _handleCaptureFrame(msg) {
+    if (!this.micActive) return;
+    const transmit = this.vad.processRms(msg.rms, this.isAssistantSpeaking);
+    if (transmit) {
+      this.callbacks.onAudioFrame(msg.pcm);
+    } else {
+      this.preroll.push(msg.pcm);
+      if (this.preroll.length > PREROLL_FRAMES) this.preroll.shift();
+    }
+  }
+
+  async startMic() {
+    const gen = this.micGen;
+    await this.prepare();
+    const ctx = this.ensureAudioContext();
+    if (ctx.state === "suspended") await ctx.resume().catch(() => {});
+    if (!this.micStream) {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error("Microphone capture is unavailable in this browser context.");
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+        },
+      });
+      if (gen !== this.micGen) {  // session ended while waiting for permission
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      this.micStream = stream;
+      this.micSource = ctx.createMediaStreamSource(this.micStream);
+      this.micSource.connect(this.captureNode);
+      this.micSource.connect(this.inputAnalyser);
+    }
+    if (gen !== this.micGen) return;
+    this.micActive = true;
+    this.captureNode.port.postMessage({ type: "active", on: true });
+  }
+
+  pauseMic() {
+    this.micActive = false;
+    this.preroll = [];
+    this.vad.reset();
+    this.captureNode?.port.postMessage({ type: "active", on: false });
+  }
+
+  releaseMic() {
+    this.micGen++;
+    this.pauseMic();
+    try { this.micSource?.disconnect(); } catch {}
+    this.micStream?.getTracks().forEach((t) => { try { t.stop(); } catch {} });
+    this.micStream = null;
+    this.micSource = null;
+  }
+
+  // A new connection numbers turns from 1 again; forget the old ones without cutting playback.
+  resetTurnTracking() {
+    this._clearStaleGate();
+    this._clearLegacyCancel();
+    this.seqAware = false;
+    this.currentSeq = 0;
+    this.cancelledThrough = 0;
+    this.turnOpen = false;
+    this.leftoverByte = null;
+    this.playerNode?.port.postMessage({ type: "end" });
+  }
+
+  playChunk(rawInput) {
+    if (this.audioCtx?.state === "suspended") this.audioCtx.resume().catch(() => {});
+    if (!this.playerNode) return;
+    this.turnOpen = true;
+    if (this.speakerMuted) {
+      this._cancelTurn();
+      return;
+    }
+    if (this.dropStale || this._isTurnCancelled()) return;
+
+    let bytes =
+      typeof rawInput === "string"
+        ? base64ToUint8Array(rawInput)
+        : rawInput instanceof Uint8Array
+        ? rawInput
+        : new Uint8Array(rawInput);
+    if (bytes.length === 0) return;
+
+    if (this.leftoverByte !== null) {
+      const merged = new Uint8Array(bytes.length + 1);
+      merged[0] = this.leftoverByte;
+      merged.set(bytes, 1);
+      bytes = merged;
+      this.leftoverByte = null;
+    }
+    if (bytes.length % 2 !== 0) {
+      this.leftoverByte = bytes[bytes.length - 1];
+      bytes = bytes.subarray(0, bytes.length - 1);
+    }
+    if (bytes.length === 0) return;
+
+    const copy = new Uint8Array(bytes.length);
+    copy.set(bytes);
+    this.playerNode.port.postMessage({ type: "push", pcm: copy.buffer }, [copy.buffer]);
+  }
+
+  noteTurnStart(seq) {
+    this.seqAware = true;
+    this.currentSeq = seq;
+    this.turnOpen = true;
+    this._clearLegacyCancel();
+  }
+
+  markTurnComplete(next) {
+    this._clearStaleGate();
+    this._endTurn(next);
+    this.leftoverByte = null;
+    this.playerNode?.port.postMessage({ type: "end" });
+  }
+
+  interruptPlayback() {
+    if (!this.playerNode) return;
+    this.leftoverByte = null;
+    this.dropStale = true;
+    if (this.dropTimer) clearTimeout(this.dropTimer);
+    this.dropTimer = setTimeout(() => this._clearStaleGate(), STALE_GATE_TIMEOUT_MS);
+    this.playerNode.port.postMessage({ type: "flush" });
+    this.isAssistantSpeaking = false;
+  }
+
+  acknowledgeServerInterrupt(next) {
+    this._clearStaleGate();
+    this._endTurn(next);
+  }
+
+  cancelCurrentResponse() {
+    this.leftoverByte = null;
+    if (this.turnOpen) this._cancelTurn();
+    this.playerNode?.port.postMessage({ type: "flush" });
+    this.isAssistantSpeaking = false;
+  }
+
+  applyServerCancel(seq) {
+    if (!(seq > 0)) return;
+    this.seqAware = true;
+    this.cancelledThrough = Math.max(this.cancelledThrough, seq);
+    if (this.turnOpen && this.currentSeq <= this.cancelledThrough) {
+      this.leftoverByte = null;
+      this.playerNode?.port.postMessage({ type: "flush" });
+    }
+  }
+
+  setSpeakerMuted(muted) {
+    this.speakerMuted = !!muted;
+    if (this.speakerMuted) this.cancelCurrentResponse();
+  }
+
+  flushPlayback() {
+    if (!this.playerNode) return;
+    this.leftoverByte = null;
+    this._clearStaleGate();
+    this.seqAware = false;
+    this.currentSeq = 0;
+    this.cancelledThrough = 0;
+    this.turnOpen = false;
+    this._clearLegacyCancel();
+    this.playerNode.port.postMessage({ type: "flush" });
+    this.isAssistantSpeaking = false;
+  }
+
+  getActiveAudioLevel() {
+    const analyser = this.isAssistantSpeaking ? this.outputAnalyser : this.inputAnalyser;
+    if (!analyser) return 0;
+    if (!this.freqData || this.freqData.length !== analyser.frequencyBinCount) {
+      this.freqData = new Uint8Array(analyser.frequencyBinCount);
+    }
+    analyser.getByteFrequencyData(this.freqData);
+    let sum = 0;
+    for (let i = 0; i < this.freqData.length; i++) sum += this.freqData[i];
+    return Math.min(1.0, (sum / (this.freqData.length * 255)) * 2.2);
+  }
+
+  _endTurn(next) {
+    this.turnOpen = false;
+    if (typeof next === "number" && next > 0) {
+      this.seqAware = true;
+      this.currentSeq = next;
+      this._clearLegacyCancel();
+    } else if (!this.seqAware) {
+      this._clearLegacyCancel();
+    }
+  }
+
+  _isTurnCancelled() {
+    return this.seqAware ? this.cancelledThrough > 0 && this.currentSeq <= this.cancelledThrough : this.legacyCancelled;
+  }
+
+  _cancelTurn() {
+    if (this.seqAware) {
+      if (this.currentSeq > 0) this.cancelledThrough = Math.max(this.cancelledThrough, this.currentSeq);
+    } else if (!this.legacyCancelled) {
+      this.legacyCancelled = true;
+      if (this.cancelTimer) clearTimeout(this.cancelTimer);
+      this.cancelTimer = setTimeout(() => this._clearLegacyCancel(), LEGACY_CANCEL_SAFETY_MS);
+    }
+  }
+
+  _clearLegacyCancel() {
+    this.legacyCancelled = false;
+    if (this.cancelTimer) { clearTimeout(this.cancelTimer); this.cancelTimer = null; }
+  }
+
+  _clearStaleGate() {
+    this.dropStale = false;
+    if (this.dropTimer) { clearTimeout(this.dropTimer); this.dropTimer = null; }
+  }
+
+  shutdown() {
+    this.releaseMic();
+    this.flushPlayback();
+    this.preparing = null;
+    this.inputAnalyser = null;
+    this.outputAnalyser = null;
+    this.captureNode = null;
+    this.playerNode = null;
+    this.audioCtx?.close().catch(() => {});
+    this.audioCtx = null;
+  }
+}
+
+// ── live_client.js ──────────────────────────────────────────────
+/**
+ * Live Gemini WebSocket Conversation Client (Vanilla JS).
+ *
+ * Bridges the browser 24 kHz `AudioManager` to Python FastAPI `WS /live`
+ * with backpressure dropping, socket-identity guards, and follow-up silence timeout.
+ */
+
+
+const MAX_BUFFERED_BYTES = 128 * 1024;
+const FOLLOW_UP_SILENCE_MS = 5 * 60 * 1000;  // release the mic after 5 quiet minutes
+const MAX_RECONNECTS = 3;
+const PERMANENT_ERRORS = ["no_api_key", "invalid_api_key", "permission_denied", "quota_or_rate_limit"];
+
+class LiveConversationController {
+  constructor(handlers) {
+    this.handlers = handlers;
+    this.state = "idle"; // idle | connecting | listening | user_speaking | ai_speaking
+    this.identity = "jarvis";
+    this.ws = null;
+    this.manuallyClosed = false;
+    this._reportedErrorThisAttempt = false;
+    this.silenceTimer = null;
+    this.waiters = [];
+    this.resumeHandle = null;
+    this.reconnects = 0;
+    this.reconnectTimer = null;
+    this.resuming = false;
+    this.goingAway = false;
+
+    this.audio = new AudioManager({
+      onAudioFrame: (pcm) => {
+        if (this.state !== "idle" && this.state !== "connecting") {
+          this.sendAudioFrame(pcm);
+        }
+      },
+      onSpeechStart: () => {
+        this._clearSilenceTimeout();
+        if (this.state === "listening" || this.state === "ai_speaking") {
+          this._setState("user_speaking");
+        }
+      },
+      onSpeechEnd: () => {
+        if (this.state === "user_speaking") {
+          this._setState("listening");
+          this._startSilenceTimeout();
+        }
+      },
+      onBargeIn: () => {
+        this._clearSilenceTimeout();
+        this._setState("user_speaking");
+      },
+      onPlaybackStateChange: (isPlaying) => {
+        if (this.state === "idle") this.handlers.onSpokenReply?.(isPlaying);
+        if (isPlaying) {
+          this._clearSilenceTimeout();
+          if (this.state === "listening" || this.state === "user_speaking") {
+            this._setState("ai_speaking");
+          }
+        } else if (this.state === "ai_speaking") {
+          this._setState("listening");
+          this._startSilenceTimeout();
+        }
+      },
+      onError: (err) => this.handlers.onError?.(err),
+    });
+
+    this.audio.prepare().catch(() => {});
+  }
+
+  setIdentity(identity) {
+    const clean = identity === "friday" ? "friday" : "jarvis";
+    if (this.identity === clean) return;
+    this.identity = clean;
+    if (this.state !== "idle") {
+      this.endSession();
+    }
+  }
+
+  getState() {
+    return this.state;
+  }
+
+  getAudioLevel() {
+    if (this.state === "idle" && !this.audio.isAssistantSpeaking) return 0;
+    return this.audio.getActiveAudioLevel();
+  }
+
+  // Typed-chat speech (24 kHz PCM) goes through the same player, chunk by chunk.
+  async beginReply() {
+    await this.audio.prepare();
+    if (this.state === "idle") this.audio.flushPlayback();
+  }
+
+  pushReply(chunk) {
+    if (this.state === "idle") this.audio.playChunk(chunk);
+  }
+
+  endReply() {
+    if (this.state === "idle") this.audio.markTurnComplete();
+  }
+
+  setSpeakerMuted(muted) {
+    this.audio.setSpeakerMuted(muted);
+    if (muted) {
+      this._sendControl({ type: "cancel_response" });
+      if (this.state === "ai_speaking") {
+        this._setState("listening");
+        this._startSilenceTimeout();
+      }
+    }
+  }
+
+  stopSpeaking() {
+    this.audio.cancelCurrentResponse();
+    this._sendControl({ type: "cancel_response" });
+    if (this.state === "ai_speaking") {
+      this._setState("listening");
+      this._startSilenceTimeout();
+    }
+  }
+
+  async startSession() {
+    if (this.state !== "idle") return;
+    this.manuallyClosed = false;
+    this._reportedErrorThisAttempt = false;
+    this._resetResume();
+    this._clearSilenceTimeout();
+    this.audio.flushPlayback();
+    this._setState("connecting");
+
+    try {
+      this._openSocket();
+      await Promise.all([this.audio.startMic(), this._whenConnected(15000)]);
+    } catch (err) {
+      const hadError = this._reportedErrorThisAttempt;
+      this.endSession();
+      if (!hadError) {
+        this.handlers.onError?.(err?.message || "Failed to start live voice session.");
+      }
+      throw err;
+    }
+  }
+
+  endSession() {
+    this.manuallyClosed = true;
+    this._resetResume();
+    this._clearSilenceTimeout();
+    this.audio.flushPlayback();
+    this.audio.releaseMic();
+    const sock = this.ws;
+    this.ws = null;
+    if (sock) {
+      try { sock.close(); } catch {}
+    }
+    this._rejectWaiters(new Error("Voice session ended."));
+    this._setState("idle");
+  }
+
+  _resetResume() {
+    clearTimeout(this.reconnectTimer);
+    this.resumeHandle = null;
+    this.reconnects = 0;
+    this.resuming = false;
+    this.goingAway = false;
+  }
+
+  _canResume() {
+    const live = this.resuming || (this.state !== "idle" && this.state !== "connecting");
+    return !this.manuallyClosed && live && Boolean(this.resumeHandle) && this.reconnects < MAX_RECONNECTS;
+  }
+
+  // Replace the dropped connection and carry on: the mic stays open, queued speech keeps playing.
+  _resume() {
+    const old = this.ws;
+    this.ws = null;
+    try { old?.close(); } catch {}
+    this.resuming = true;
+    this.goingAway = false;
+    this.reconnects++;
+    this.audio.resetTurnTracking();
+    this._clearSilenceTimeout();
+    this._setState("connecting");
+    clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = setTimeout(() => this._openSocket(), 400 * this.reconnects);
+  }
+
+  sendTextOnLive(text) {
+    this._sendControl({ text });
+  }
+
+  sendAudioFrame(pcmBuffer) {
+    const sock = this.ws;
+    if (!sock || sock.readyState !== WebSocket.OPEN || sock.bufferedAmount > MAX_BUFFERED_BYTES) return;
+    try { sock.send(pcmBuffer); } catch {}
+  }
+
+  _sendControl(payload) {
+    const sock = this.ws;
+    if (!sock || sock.readyState !== WebSocket.OPEN) return;
+    try { sock.send(JSON.stringify(payload)); } catch {}
+  }
+
+  _openSocket() {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    let url = `${protocol}//${window.location.host}/live?identity=${encodeURIComponent(this.identity)}`;
+    // A last attempt without the handle covers one Google no longer accepts.
+    if (this.resumeHandle && this.reconnects < MAX_RECONNECTS) url += `&resume=${encodeURIComponent(this.resumeHandle)}`;
+    const ws = new WebSocket(url);
+    ws.binaryType = "arraybuffer";
+    this.ws = ws;
+
+    ws.onmessage = (event) => {
+      if (this.ws !== ws) return;
+      if (event.data instanceof ArrayBuffer) {
+        if (this.state !== "idle" && this.state !== "connecting") {
+          this._clearSilenceTimeout();
+          this.audio.playChunk(event.data);
+        }
+        return;
+      }
+
+      let data;
+      try { data = JSON.parse(event.data); } catch { return; }
+
+      switch (data.type) {
+        case "status":
+          if (data.status === "connected") {
+            this.resuming = false;
+            this.reconnects = 0;
+            this._resolveWaiters();
+            this._setState(this.audio.isAssistantSpeaking ? "ai_speaking" : "listening");
+            this._startSilenceTimeout();
+          } else if (data.status === "session_ending") {
+            this.goingAway = true;
+          } else if (data.status === "session_closed") {
+            if (this._canResume()) this._resume();
+            else this.endSession();
+          }
+          break;
+        case "turn_start":
+          if (typeof data.seq === "number") this.audio.noteTurnStart(data.seq);
+          break;
+        case "interrupted":
+          this.audio.interruptPlayback();
+          this.audio.acknowledgeServerInterrupt(data.next);
+          if (this.state === "ai_speaking") this._setState("listening");
+          break;
+        case "turnComplete":
+          this.audio.markTurnComplete(data.next);
+          this.handlers.onTurnEnd?.();
+          if (this.goingAway && this._canResume()) this._resume();
+          break;
+        case "resume_handle":
+          this.resumeHandle = data.handle;
+          break;
+        case "cancel_ack":
+          if (typeof data.seq === "number") this.audio.applyServerCancel(data.seq);
+          break;
+        case "transcription":
+          this.handlers.onTranscription?.(data.role, data.text);
+          break;
+        case "tool_start":
+        case "tool_finish":
+          this.handlers.onToolEvent?.(data);
+          break;
+        case "error":
+          if (!PERMANENT_ERRORS.includes(data.errorClass) && this._canResume()) {
+            this._resume();
+            break;
+          }
+          this._reportedErrorThisAttempt = true;
+          this.handlers.onError?.(data.error || "Gemini Live error.");
+          this.endSession();
+          break;
+      }
+    };
+
+    ws.onerror = () => {
+      if (this.ws === ws && !this._canResume()) {
+        this._reportedErrorThisAttempt = true;
+        this.handlers.onError?.("WebSocket connection error.");
+      }
+    };
+
+    ws.onclose = () => {
+      if (this.ws !== ws) return;
+      if (this._canResume()) return this._resume();
+      this.ws = null;
+      if (!this.manuallyClosed) {
+        this.endSession();
+      }
+    };
+  }
+
+  _whenConnected(timeoutMs) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.waiters = this.waiters.filter((w) => w.timer !== timer);
+        reject(new Error("Timed out connecting to Gemini Live."));
+      }, timeoutMs);
+      this.waiters.push({ resolve, reject, timer });
+    });
+  }
+
+  _resolveWaiters() {
+    this.waiters.splice(0).forEach((w) => { clearTimeout(w.timer); w.resolve(); });
+  }
+
+  _rejectWaiters(err) {
+    this.waiters.splice(0).forEach((w) => { clearTimeout(w.timer); w.reject(err); });
+  }
+
+  _setState(next) {
+    if (this.state === next) return;
+    this.state = next;
+    this.handlers.onStateChange?.(next);
+  }
+
+  _startSilenceTimeout() {
+    this._clearSilenceTimeout();
+    this.silenceTimer = setTimeout(() => {
+      if (this.state === "listening") this.endSession();
+    }, FOLLOW_UP_SILENCE_MS);
+  }
+
+  _clearSilenceTimeout() {
+    if (this.silenceTimer) {
+      clearTimeout(this.silenceTimer);
+      this.silenceTimer = null;
+    }
+  }
+}
+
+// ── main.js ──────────────────────────────────────────────
+/**
+ * Jarvis V12 Public Demo — Main Frontend Controller.
+ *
+ * Coordinates:
+ *  - Assistant identity switching (JARVIS / Charon <-> FRIDAY / Aoede)
+ *  - Lightweight Canvas HUD updates & audio-level meter
+ *  - Text conversation (`POST /api/chat`) & Live 24 kHz voice (`WS /live`)
+ *  - Settings drawer (identity, Gemini API key, user title)
+ */
+
+
+const els = {
+  html: document.documentElement,
+  brandTitle: document.getElementById("brandTitle"),
+  brandSub: document.getElementById("brandSub"),
+  btnIdentityJarvis: document.getElementById("btnIdentityJarvis"),
+  btnIdentityFriday: document.getElementById("btnIdentityFriday"),
+  drawerJarvis: document.getElementById("drawerJarvis"),
+  drawerFriday: document.getElementById("drawerFriday"),
+  statusBadge: document.getElementById("statusBadge"),
+  statusText: document.getElementById("statusText"),
+  clockBadge: document.getElementById("clockBadge"),
+  btnStopSpeaking: document.getElementById("btnStopSpeaking"),
+  btnVoiceMute: document.getElementById("btnVoiceMute"),
+  btnSettings: document.getElementById("btnSettings"),
+  hudCanvas: document.getElementById("hudCanvas"),
+  hudPersonaTag: document.getElementById("hudPersonaTag"),
+  hudStateCaption: document.getElementById("hudStateCaption"),
+  bannerToast: document.getElementById("bannerToast"),
+  chatLog: document.getElementById("chatLog"),
+  btnClearChat: document.getElementById("btnClearChat"),
+  chatForm: document.getElementById("chatForm"),
+  chatInput: document.getElementById("chatInput"),
+  btnMic: document.getElementById("btnMic"),
+  btnSend: document.getElementById("btnSend"),
+  settingsOverlay: document.getElementById("settingsOverlay"),
+  settingsDrawer: document.getElementById("settingsDrawer"),
+  btnCloseSettings: document.getElementById("btnCloseSettings"),
+  apiKeyStatusBadge: document.getElementById("apiKeyStatusBadge"),
+  apiKeyForm: document.getElementById("apiKeyForm"),
+  apiKeyInput: document.getElementById("apiKeyInput"),
+  btnToggleKeyVis: document.getElementById("btnToggleKeyVis"),
+  btnSaveApiKey: document.getElementById("btnSaveApiKey"),
+  apiKeyMsg: document.getElementById("apiKeyMsg"),
+  userNameForm: document.getElementById("userNameForm"),
+  userNameInput: document.getElementById("userNameInput"),
+};
+
+const state = {
+  identity: "jarvis",
+  identities: {},
+  hasApiKey: false,
+  speakerMuted: false,
+  history: [],
+  activeTool: null,
+  liveModelNode: null,
+  liveUserNode: null,
+  turnUser: "",
+  turnModel: "",
+  sending: false,
+};
+
+const hud = new AssistantHudRenderer(els.hudCanvas);
+hud.start();
+
+let toastTimer = null;
+function showBanner(msg, isError = false, ms = 4200) {
+  els.bannerToast.textContent = msg;
+  els.bannerToast.classList.toggle("error", isError);
+  els.bannerToast.classList.remove("hidden");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => els.bannerToast.classList.add("hidden"), ms);
+}
+
+function appendTextWithSafeLinks(container, text) {
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  const parts = String(text || "").split(urlRegex);
+  for (const part of parts) {
+    if (/^https?:\/\/\S+$/.test(part)) {
+      const a = document.createElement("a");
+      a.href = part;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = part;
+      container.appendChild(a);
+    } else {
+      container.appendChild(document.createTextNode(part));
+    }
+  }
+}
+
+function addMessage(role, text, customLabel = null) {
+  const box = document.createElement("div");
+  box.className = `chat-msg ${role}`;
+  const label = document.createElement("span");
+  label.className = "chat-msg-role";
+  const activeName = state.identity === "friday" ? "F.R.I.D.A.Y." : "J.A.R.V.I.S.";
+  label.textContent = customLabel || (role === "user" ? "YOU" : role === "tool" ? "ACTION" : activeName);
+  const body = document.createElement("div");
+  appendTextWithSafeLinks(body, text);
+  box.appendChild(label);
+  box.appendChild(body);
+  els.chatLog.appendChild(box);
+  els.chatLog.scrollTop = els.chatLog.scrollHeight;
+  return body;
+}
+
+function updateClock() {
+  const now = new Date();
+  els.clockBadge.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+function applyIdentityUI(id) {
+  const clean = id === "friday" ? "friday" : "jarvis";
+  state.identity = clean;
+  els.html.dataset.identity = clean;
+  hud.setIdentity(clean);
+  liveController.setIdentity(clean);
+
+  const isFriday = clean === "friday";
+  els.brandTitle.textContent = isFriday ? "F.R.I.D.A.Y." : "J.A.R.V.I.S.";
+  els.brandSub.textContent = isFriday ? "FRIDAY HUD // AOEDE" : "ARC REACTOR HUD // CHARON";
+  els.hudPersonaTag.textContent = isFriday ? "FEMALE ASSISTANT • AOEDE" : "MALE ASSISTANT • CHARON";
+  els.chatInput.placeholder = isFriday
+    ? "Message F.R.I.D.A.Y. or ask for an app, volume, brightness, lock, or YouTube..."
+    : "Message J.A.R.V.I.S. or ask for an app, volume, brightness, lock, or YouTube...";
+  document.title = isFriday ? "F.R.I.D.A.Y. — V12 Demo" : "J.A.R.V.I.S. — V12 Demo";
+
+  els.btnIdentityJarvis.classList.toggle("active", !isFriday);
+  els.btnIdentityFriday.classList.toggle("active", isFriday);
+  els.drawerJarvis.classList.toggle("active", !isFriday);
+  els.drawerFriday.classList.toggle("active", isFriday);
+}
+
+function updateStatusUI(liveState) {
+  hud.setState(liveState);
+  els.statusBadge.className = "status-badge";
+  els.btnMic.classList.remove("active", "speaking");
+  els.btnStopSpeaking.classList.add("hidden");
+
+  if (state.activeTool) {
+    hud.setState("thinking");
+    els.statusBadge.classList.add("tool");
+    els.statusText.textContent = `TOOL // ${state.activeTool.toUpperCase()}`;
+    els.hudStateCaption.textContent = `EXECUTING ${state.activeTool.toUpperCase()}`;
+    return;
+  }
+
+  switch (liveState) {
+    case "connecting":
+      els.statusBadge.classList.add("connecting");
+      els.statusText.textContent = "CONNECTING";
+      els.hudStateCaption.textContent = "CONNECTING GEMINI LIVE...";
+      break;
+    case "listening":
+    case "user_speaking":
+      els.statusBadge.classList.add("listening");
+      els.statusText.textContent = liveState === "user_speaking" ? "HEARING YOU" : "LISTENING";
+      els.hudStateCaption.textContent = "LIVE VOICE ACTIVE — SPEAK OR TYPE";
+      els.btnMic.classList.add("active");
+      els.btnMic.setAttribute("aria-pressed", "true");
+      break;
+    case "ai_speaking":
+      els.statusBadge.classList.add("speaking");
+      els.statusText.textContent = "SPEAKING";
+      els.hudStateCaption.textContent = "ASSISTANT SPEAKING";
+      els.btnMic.classList.add("speaking");
+      els.btnMic.setAttribute("aria-pressed", "true");
+      els.btnStopSpeaking.classList.remove("hidden");
+      break;
+    default:
+      els.statusBadge.classList.add("standby");
+      els.statusText.textContent = "STANDBY";
+      els.hudStateCaption.textContent = "READY FOR TEXT OR VOICE";
+      els.btnMic.setAttribute("aria-pressed", "false");
+      break;
+  }
+}
+
+function endVoiceTurn() {
+  const user = state.turnUser.trim();
+  const model = state.turnModel.trim();
+  if (user && model) {
+    state.history.push({ role: "user", text: user }, { role: "model", text: model });
+    if (state.history.length > 16) state.history = state.history.slice(-16);
+  }
+  state.turnUser = "";
+  state.turnModel = "";
+  state.liveUserNode = null;
+  state.liveModelNode = null;
+}
+
+const liveController = new LiveConversationController({
+  onStateChange: (next) => {
+    if (next === "idle") {
+      state.liveUserNode = null;
+      state.liveModelNode = null;
+      state.activeTool = null;
+      endVoiceTurn();
+    }
+    updateStatusUI(next);
+  },
+  onTurnEnd: () => endVoiceTurn(),
+  onTranscription: (role, text) => {
+    if (!text) return;
+    if (role === "user") state.turnUser += text;
+    else state.turnModel += text;
+    if (role === "user") {
+      if (!state.liveUserNode) state.liveUserNode = addMessage("user", text);
+      else state.liveUserNode.textContent += text;
+      state.liveModelNode = null;
+    } else {
+      if (!state.liveModelNode) state.liveModelNode = addMessage("model", text);
+      else {
+        state.liveModelNode.textContent = "";
+        const merged = (state.liveModelNode.dataset.raw || "") + text;
+        state.liveModelNode.dataset.raw = merged;
+        appendTextWithSafeLinks(state.liveModelNode, merged);
+      }
+      if (!state.liveModelNode.dataset.raw) state.liveModelNode.dataset.raw = text;
+      state.liveUserNode = null;
+    }
+    els.chatLog.scrollTop = els.chatLog.scrollHeight;
+  },
+  onToolEvent: (ev) => {
+    if (ev.type === "tool_start") {
+      state.activeTool = ev.name;
+      updateStatusUI(liveController.getState());
+    } else if (ev.type === "tool_finish") {
+      state.activeTool = null;
+      updateStatusUI(liveController.getState());
+      addMessage("tool", `${ev.name}: ${ev.result}`);
+    }
+  },
+  onSpokenReply: (playing) => {
+    updateStatusUI(playing ? "ai_speaking" : "idle");
+    els.btnMic.classList.remove("speaking");
+    els.btnMic.setAttribute("aria-pressed", "false");
+  },
+  onError: (err) => showBanner(err, true, 6000),
+});
+
+// Typed-chat replies are spoken with Gemini TTS. Bumping ttsSeq discards a pending one.
+let ttsSeq = 0;
+function stopReply() {
+  ttsSeq++;
+  if (liveController.getState() === "idle") {
+    liveController.audio.flushPlayback();
+    updateStatusUI("idle");
+  }
+}
+
+async function speakReply(text) {
+  const seq = ++ttsSeq;
+  if (state.speakerMuted) return;
+  try {
+    const res = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text.slice(0, 20000), identity: state.identity }),
+    });
+    if (!res.ok) throw new Error((await res.json()).error || "Speech unavailable.");
+    const reader = res.body.getReader();
+    await liveController.beginReply();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (seq !== ttsSeq || state.speakerMuted) return reader.cancel();
+      if (done) break;
+      liveController.pushReply(value);
+    }
+    liveController.endReply();
+  } catch (err) {
+    if (seq === ttsSeq) showBanner(`Voice reply failed: ${err.message}`, true);
+  }
+}
+
+// The HUD's own frame loop reads the audio level (no second animation loop).
+hud.levelSource = () => liveController.getAudioLevel();
+
+async function switchIdentity(id) {
+  const target = id === "friday" ? "friday" : "jarvis";
+  if (target === state.identity) return;
+  stopReply();
+  applyIdentityUI(target);
+  try {
+    const res = await fetch("/api/config/identity", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identity: target }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      els.userNameInput.value = data.userName || "";
+      showBanner(`Switched to ${data.activeIdentity.fullName} (${data.activeIdentity.voiceName})`);
+    }
+  } catch {
+    showBanner("Could not persist identity switch.", true);
+  }
+}
+
+function toggleSettings(open) {
+  const show = open ?? els.settingsDrawer.classList.contains("hidden");
+  els.settingsDrawer.classList.toggle("hidden", !show);
+  els.settingsOverlay.classList.toggle("hidden", !show);
+}
+
+async function sendTextMessage(message) {
+  const clean = message.trim();
+  if (!clean) return;
+
+  if (liveController.getState() !== "idle") {
+    state.liveUserNode = null;
+    state.liveModelNode = null;
+    addMessage("user", clean);
+    state.turnUser = clean;
+    state.turnModel = "";
+    liveController.sendTextOnLive(clean);
+    return;
+  }
+
+  if (state.sending) return;  // one typed message at a time (Enter ignores the disabled button)
+  state.sending = true;
+  addMessage("user", clean);
+  stopReply();
+  liveController.audio.audioCtx?.resume().catch(() => {});  // needs this user gesture
+  const seqAtSend = ttsSeq;
+  els.btnSend.disabled = true;
+  els.hudStateCaption.textContent = "THINKING...";
+  hud.setState("thinking");
+
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: clean,
+        identity: state.identity,
+        history: state.history.slice(-8),  // earlier turns only
+      }),
+    });
+    const data = await res.json();
+    if (Array.isArray(data.toolEvents)) {
+      for (const ev of data.toolEvents) {
+        addMessage("tool", `${ev.name}: ${ev.result}`);
+      }
+    }
+    const reply = data.reply || data.error || "No response.";
+    addMessage("model", reply);
+    if (data.ok) {
+      state.history.push({ role: "user", text: clean }, { role: "model", text: reply });
+      if (state.history.length > 16) state.history = state.history.slice(-16);
+      if (seqAtSend === ttsSeq && liveController.getState() === "idle") speakReply(reply);
+    } else if (data.error === "NO_API_KEY") {
+      toggleSettings(true);
+    }
+  } catch (err) {
+    showBanner(`Chat failed: ${err?.message || "Server unreachable"}`, true);
+  } finally {
+    state.sending = false;
+    els.btnSend.disabled = false;
+    updateStatusUI(liveController.getState());
+  }
+}
+
+async function loadInitialConfig() {
+  try {
+    const res = await fetch("/api/config");
+    if (!res.ok) return;
+    const data = await res.json();
+    state.hasApiKey = Boolean(data.hasApiKey);
+    state.identities = data.identities || {};
+    applyIdentityUI(data.identity || "jarvis");
+    els.userNameInput.value = data.userName || "";
+
+    els.apiKeyStatusBadge.textContent = state.hasApiKey ? "ACTIVE" : "KEY REQUIRED";
+    els.apiKeyStatusBadge.classList.toggle("ready", state.hasApiKey);
+    if (!state.hasApiKey) {
+      showBanner("Add your Gemini API key in Settings to begin.", false, 5500);
+      toggleSettings(true);
+    }
+  } catch {
+    showBanner("Could not load backend configuration.", true);
+  }
+}
+
+// Event Listeners
+els.btnIdentityJarvis.addEventListener("click", () => switchIdentity("jarvis"));
+els.btnIdentityFriday.addEventListener("click", () => switchIdentity("friday"));
+els.drawerJarvis.addEventListener("click", () => switchIdentity("jarvis"));
+els.drawerFriday.addEventListener("click", () => switchIdentity("friday"));
+
+els.btnSettings.addEventListener("click", () => toggleSettings(true));
+els.btnCloseSettings.addEventListener("click", () => toggleSettings(false));
+els.settingsOverlay.addEventListener("click", () => toggleSettings(false));
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !els.settingsDrawer.classList.contains("hidden")) toggleSettings(false);
+});
+
+els.btnClearChat.addEventListener("click", () => {
+  stopReply();
+  els.chatLog.textContent = "";
+  state.history = [];
+  state.liveUserNode = null;
+  state.liveModelNode = null;
+});
+
+els.chatForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = els.chatInput.value;
+  if (!text.trim()) return;
+  if (state.sending && liveController.getState() === "idle") return;  // keep the text until the reply lands
+  els.chatInput.value = "";
+  sendTextMessage(text);
+});
+
+els.btnMic.addEventListener("click", async () => {
+  if (liveController.getState() === "idle") {
+    stopReply();
+    if (!state.hasApiKey) {
+      toggleSettings(true);
+      showBanner("Configure your Gemini API key before starting live voice.", true);
+      return;
+    }
+    try { await liveController.startSession(); } catch {}
+  } else {
+    liveController.endSession();
+  }
+});
+
+els.btnStopSpeaking.addEventListener("click", () => {
+  if (liveController.getState() === "idle") stopReply();
+  else liveController.stopSpeaking();
+});
+
+els.btnVoiceMute.addEventListener("click", () => {
+  state.speakerMuted = !state.speakerMuted;
+  if (state.speakerMuted) stopReply();
+  liveController.setSpeakerMuted(state.speakerMuted);
+  els.btnVoiceMute.textContent = state.speakerMuted ? "VOICE: MUTED" : "VOICE: ON";
+  els.btnVoiceMute.classList.toggle("muted", state.speakerMuted);
+  els.btnVoiceMute.setAttribute("aria-pressed", String(state.speakerMuted));
+});
+
+els.btnToggleKeyVis.addEventListener("click", () => {
+  const isPwd = els.apiKeyInput.type === "password";
+  els.apiKeyInput.type = isPwd ? "text" : "password";
+  els.btnToggleKeyVis.textContent = isPwd ? "HIDE" : "SHOW";
+});
+
+els.apiKeyForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const key = els.apiKeyInput.value.trim();
+  if (!key) return;
+  els.btnSaveApiKey.disabled = true;
+  els.apiKeyMsg.classList.add("hidden");
+
+  try {
+    const res = await fetch("/api/config/apikey", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ apiKey: key }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || data.error || "Invalid API key");
+    state.hasApiKey = true;
+    els.apiKeyInput.value = "";
+    els.apiKeyStatusBadge.textContent = "ACTIVE";
+    els.apiKeyStatusBadge.classList.add("ready");
+    els.apiKeyMsg.textContent = data.validated === false
+      ? `API key saved locally (online check skipped: ${data.warning || "offline"}).`
+      : "API key validated and saved locally.";
+    els.apiKeyMsg.classList.remove("hidden", "error");
+    showBanner("Gemini API key active.");
+  } catch (err) {
+    els.apiKeyMsg.textContent = err?.message || "Failed to save API key.";
+    els.apiKeyMsg.classList.remove("hidden");
+    els.apiKeyMsg.classList.add("error");
+  } finally {
+    els.btnSaveApiKey.disabled = false;
+  }
+});
+
+els.userNameForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = els.userNameInput.value.trim();
+  if (!name) return;
+  try {
+    const res = await fetch("/api/config/username", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userName: name }),
+    });
+    if (res.ok) showBanner(`Preferred address saved: ${name}`);
+  } catch {
+    showBanner("Failed saving user name.", true);
+  }
+});
+
+window.addEventListener("pagehide", () => {
+  liveController.endSession();
+  liveController.audio.shutdown();
+  try { navigator.sendBeacon("/api/bye"); } catch {}  // lets the launcher quit when the window closes
+});
+
+// Heartbeat: the server exits shortly after the window closes (a reload keeps it alive).
+const sendHeartbeat = () => fetch("/api/heartbeat", { method: "POST", keepalive: true }).catch(() => {});
+sendHeartbeat();
+setInterval(sendHeartbeat, 5000);
+
+loadInitialConfig();
+  </script>
+</body>
+</html>
