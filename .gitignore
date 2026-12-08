@@ -1,0 +1,21 @@
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Local user state / logs / temp artifacts
+.jarvis_v12_demo/
+*.log
+*.tmp
+dist/
+build/
