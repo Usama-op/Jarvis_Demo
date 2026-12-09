@@ -1,0 +1,33 @@
+Jarvis V12 Public Demo
+Copyright (c) 2026 Usama. All rights reserved.
+
+Support and contact: https://usama.42web.io
+
+1. Permitted use. You may download, run and evaluate this demo software on your own
+   computer for personal, non-commercial purposes, and you may view the source code.
+
+2. Reserved rights. All other rights are reserved and preserved by Usama. Without prior
+   written permission from Usama you may not: (a) copy, modify, merge or create derivative
+   works of the software; (b) redistribute, sublicense, sell or host the software or any
+   part of it; (c) use it for any commercial purpose; or (d) remove or alter this notice,
+   the demo notice bar, or the copyright and contact information.
+
+3. Full version. This is a limited demonstration. The full release and commercial licensing
+   are available from https://usama.42web.io.
+
+4. Third-party components. The software depends on open-source packages (listed in
+   requirements.txt) and on Google Gemini services. Those are licensed and governed by their
+   own terms, which are not changed by this license. You are responsible for your own
+   Gemini API key and its usage.
+
+5. No warranty. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+   PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+   OR ITS USE.
+
+6. GitHub. Hosting this repository on GitHub allows others to view and fork it under
+   GitHub's Terms of Service; it does not grant any additional rights under this license.
+
+Third-party material listed in THIRD_PARTY_NOTICES.md is not covered by this notice and remains
+under its own licence.
